@@ -12,7 +12,7 @@ Advanced MOPSO (Zhang et al., 2020). Every result is checked against exact optim
 exact Pareto fronts computed by mixed-integer linear programming (PuLP + HiGHS).
 
 The profit objective includes a battery degradation cost of 6.25 ¥ per kWh of charge plus
-discharge throughput (`Config.C_DEG` in `src/mg_model.py`), i.e. C_inv / (2 · N_cyc · DoD)
+discharge throughput (`Config.C_DEG` in `mg_model.py`), i.e. C_inv / (2 · N_cyc · DoD)
 with C_inv = 60,000 ¥/kWh (METI FY2030 target), N_cyc = 6,000 and DoD = 0.8 (PNNL, 2022).
 Set `C_DEG=0.0` to reproduce the formulation without degradation.
 
@@ -20,18 +20,18 @@ Set `C_DEG=0.0` to reproduce the formulation without degradation.
 
 | File | Purpose |
 |---|---|
-| `src/mg_model.py` | Microgrid model: battery repair, terminal SOC, energy attribution, PV-only battery export, objectives |
-| `src/mg_lp.py` | Exact MILP benchmark and ε-constraint Pareto fronts |
-| `src/optimisers.py` | Single-objective PSO and Advanced MOPSO |
-| `src/data_io.py` | Loaders for TEMS demand / PV and JEPX prices |
-| `src/run_all.py` | Runs every scenario (8 days × 3 PV scales × 2 tariffs × 5 seeds, plus MILP) |
-| `src/battery_size.py` | Battery-size sensitivity (25–200 MWh, exact MILP) |
-| `src/year_analysis.py`, `src/year_summary.py`, `src/make_year_figure.py` | Exact results for every day of 2024 and the day-ahead forecast test |
-| `src/seed_study.py`, `src/seed_summary.py` | 20-seed variability study of PSO and MOPSO |
-| `src/cdeg_sweep.py`, `src/make_cdeg_figure.py` | Sensitivity of the f1–f4 trade-off to the degradation cost (exact MILP) |
-| `src/make_*.py` | Tables (LaTeX) and figures for the paper and Supporting Information |
-| `src/test_model.py`, `src/test_opt.py` | Checks on synthetic data (model invariants, MILP = simulator) |
-| `results/`, `results_bsize/`, `results_year/`, `results_seeds/`, `results_cdeg/` | Stored run results (JSON) used for the paper |
+| `mg_model.py` | Microgrid model: battery repair, terminal SOC, energy attribution, PV-only battery export, objectives |
+| `mg_lp.py` | Exact MILP benchmark and ε-constraint Pareto fronts |
+| `optimisers.py` | Single-objective PSO and Advanced MOPSO |
+| `data_io.py` | Loaders for TEMS demand / PV and JEPX prices |
+| `run_all.py` | Runs every scenario (8 days × 3 PV scales × 2 tariffs × 5 seeds, plus MILP) |
+| `battery_size.py` | Battery-size sensitivity (25–200 MWh, exact MILP) |
+| `year_analysis.py`, `year_summary.py`, `make_year_figure.py` | Exact results for every day of 2024 and the day-ahead forecast test |
+| `seed_study.py`, `seed_summary.py` | 20-seed variability study of PSO and MOPSO |
+| `cdeg_sweep.py`, `make_cdeg_figure.py` | Sensitivity of the f1–f4 trade-off to the degradation cost (exact MILP) |
+| `make_*.py` | Tables (LaTeX) and figures for the paper and Supporting Information |
+| `test_model.py`, `test_opt.py` | Checks on synthetic data (model invariants, MILP = simulator) |
+| `stored_results.zip` | Stored run results (JSON) used for the paper; unzip to get `results/`, `results_bsize/`, `results_cdeg/`, `results_seeds/`, `results_year/` |
 
 ## Installation
 
@@ -46,7 +46,6 @@ PuLP must be version 3.x (PuLP 4 changed its API).
 ## Quick check (no data needed)
 
 ```bash
-cd src
 python test_model.py
 python test_opt.py
 ```
@@ -54,27 +53,32 @@ python test_opt.py
 ## Reproducing the paper
 
 The tables and figures can be regenerated from the stored results without re-running
-the optimisation:
+the optimisation. First unzip the stored results in the repository folder:
 
 ```bash
-cd src
-python make_tables.py   --data DATA --jepx spot_2024.csv --results ../results > tables.tex
-python make_figures.py  --results ../results --out ../figs
-python make_dispatch_figures.py --data DATA --jepx spot_2024.csv --results ../results --out ../figs
-python make_bsize_outputs.py ../results_bsize ../figs > bsize_rows.tex
-python make_cdeg_figure.py ../results_cdeg ../figs
-python seed_summary.py ../results_seeds ../results
-python year_summary.py ../results_year && python make_year_figure.py ../results_year ../figs
+unzip stored_results.zip
+```
+
+Then:
+
+```bash
+python make_tables.py   --data DATA --jepx spot_2024.csv --results results > tables.tex
+python make_figures.py  --results results --out figs
+python make_dispatch_figures.py --data DATA --jepx spot_2024.csv --results results --out figs
+python make_bsize_outputs.py results_bsize figs > bsize_rows.tex
+python make_cdeg_figure.py results_cdeg figs
+python seed_summary.py results_seeds results
+python year_summary.py results_year && python make_year_figure.py results_year figs
 ```
 
 To re-run everything (about 15 minutes on 2 cores):
 
 ```bash
-python run_all.py --data DATA --jepx spot_2024.csv --out ../results --seeds 5
-python battery_size.py --data DATA --jepx spot_2024.csv --out ../results_bsize
-python cdeg_sweep.py   --data DATA --jepx spot_2024.csv --out ../results_cdeg
-python seed_study.py   --data DATA --jepx spot_2024.csv --out ../results_seeds --seeds 20
-python year_analysis.py --data DATA --jepx spot_2024.csv --out ../results_year
+python run_all.py --data DATA --jepx spot_2024.csv --out results --seeds 5
+python battery_size.py --data DATA --jepx spot_2024.csv --out results_bsize
+python cdeg_sweep.py   --data DATA --jepx spot_2024.csv --out results_cdeg
+python seed_study.py   --data DATA --jepx spot_2024.csv --out results_seeds --seeds 20
+python year_analysis.py --data DATA --jepx spot_2024.csv --out results_year
 ```
 
 ## Data

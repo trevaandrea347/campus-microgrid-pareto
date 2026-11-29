@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+# raw input data (not redistributed)
+data/
+DATA/
+*.zip
+!stored_results.zip
+spot_*.csv
+# generated outputs
+figs/
+*.tex
+*.aux
+*.log
+*.pdf
