@@ -19,6 +19,8 @@ import numpy as np
 import pulp
 from mg_model import Config
 
+TERMINAL_EQ = False   # True: e(T) = e(0) instead of e(T) >= e(0)
+
 
 def build(PL, PV, lam_buy, cfg: Config):
     T = cfg.T
@@ -69,7 +71,10 @@ def build(PL, PV, lam_buy, cfg: Config):
         if cfg.pv_only_bess_export:
             m += v["ds_oth"][t] == 0
     if cfg.terminal_soc:
-        m += e_oth[T] + e_pv[T] >= cfg.E0
+        if TERMINAL_EQ:
+            m += e_oth[T] + e_pv[T] == cfg.E0
+        else:
+            m += e_oth[T] + e_pv[T] >= cfg.E0
 
     f1 = 1 - pulp.lpSum(v["buy"].values()) / float(PL.sum())
     f2 = pulp.lpSum(sell.values())
