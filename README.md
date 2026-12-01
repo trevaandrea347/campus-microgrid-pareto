@@ -16,6 +16,17 @@ discharge throughput (`Config.C_DEG` in `mg_model.py`), i.e. C_inv / (2 · N_cyc
 with C_inv = 60,000 ¥/kWh (METI FY2030 target), N_cyc = 6,000 and DoD = 0.8 (PNNL, 2022).
 Set `C_DEG=0.0` to reproduce the formulation without degradation.
 
+Notes on the current version:
+
+- **MOPSO archive capacity is 200** (`N_ARC` in `run_all.py`). Zhang et al. (2020) do not state
+  an archive size for their microgrid case; their dispatch fronts kept up to 118 solutions.
+  A capacity of 100 gives identical f1–f4 results and changes f2–f3 hypervolume by at most 0.02.
+- **Stored PV is counted first.** Battery discharge to the load is drawn from the PV-origin
+  energy pool first, in both the simulator (`mg_model.py`) and the MILP (`mg_lp.py`), so every
+  MILP optimum and ε-constraint point reproduces exactly in the simulator.
+- **Terminal SOC** is `e(T) >= e(0)` (50 %). `terminal_check.py` and `terminal_check2.py` show
+  that `e(T) = e(0)` gives identical optima and fronts (`mg_lp.TERMINAL_EQ`).
+
 ## Repository structure
 
 | File | Purpose |
@@ -29,7 +40,11 @@ Set `C_DEG=0.0` to reproduce the formulation without degradation.
 | `year_analysis.py`, `year_summary.py`, `make_year_figure.py` | Exact results for every day of 2024 and the day-ahead forecast test |
 | `seed_study.py`, `seed_summary.py` | 20-seed variability study of PSO and MOPSO |
 | `cdeg_sweep.py`, `make_cdeg_figure.py` | Sensitivity of the f1–f4 trade-off to the degradation cost (exact MILP) |
-| `make_*.py` | Tables (LaTeX) and figures for the paper and Supporting Information |
+| `make_mopso_tables.py` | MOPSO vs exact-front tables (Tables 6 and 10) with archive and front sizes |
+| `make_maxf_time.py` | Hourly max-f1…f4 schedules, exact MILP vs PSO (SI Section G) |
+| `make_si_figures.py`, `make_si.py` | Compact figures and assembly of the Supporting Information |
+| `terminal_check.py`, `terminal_check2.py`, `terminal_check.json` | Terminal SOC check: `e(T) >= e(0)` vs `e(T) = e(0)` |
+| `make_*.py` (others) | Tables (LaTeX) and figures for the paper |
 | `test_model.py`, `test_opt.py` | Checks on synthetic data (model invariants, MILP = simulator) |
 | `stored_results.zip` | Stored run results (JSON) used for the paper; unzip to get `results/`, `results_bsize/`, `results_cdeg/`, `results_seeds/`, `results_year/` |
 
@@ -67,6 +82,8 @@ python make_figures.py  --results results --out figs
 python make_dispatch_figures.py --data DATA --jepx spot_2024.csv --results results --out figs
 python make_bsize_outputs.py results_bsize figs > bsize_rows.tex
 python make_cdeg_figure.py results_cdeg figs
+python make_mopso_tables.py results
+python make_maxf_time.py DATA spot_2024.csv results figs
 python seed_summary.py results_seeds results
 python year_summary.py results_year && python make_year_figure.py results_year figs
 ```

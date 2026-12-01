@@ -24,7 +24,8 @@ from optimisers import pso, mopso
 ALPHAS = [200, 500, 1000]
 TARIFFS = ["T1", "T2"]
 PAIRS = [("f1", "f4"), ("f2", "f3")]
-OPT = dict(encoding="net", write_back=True, seeded=True)   # see Sec. 4.2
+OPT = dict(encoding="net", write_back=True, seeded=True)   # see Sec. 4.1 of the paper
+N_ARC = 200   # MOPSO archive capacity (Zhang et al. 2020 retain up to 118 solutions in their dispatch case)
 CFG = dict(pv_only_bess_export=True, f3_mode="delivered", terminal_soc=True)
 G = {}
 
@@ -65,7 +66,7 @@ def run(job):
         rec["F"] = r["F"].tolist(); rec["hist"] = r["hist"][::10].tolist()
         rec["sched"] = sched(r["pos"][None], PL, PV, lam, cfg)
     elif kind == "mopso":
-        r = mopso(PL, PV, lam, cfg, tuple(extra), seed=seed, **OPT)
+        r = mopso(PL, PV, lam, cfg, tuple(extra), seed=seed, n_arc=N_ARC, **OPT)
         rec.update(F=r["F"].tolist(), fb=r["fb"], sp=r["sp"])
         rec["sched_fb"] = sched(r["pos"][r["fb"]][None], PL, PV, lam, cfg)
     rec["sec"] = round(time.time() - t0, 2)

@@ -2,10 +2,10 @@ r"""make_si.py — assemble the Supporting Information (si.tex) from tables.tex,
 battery-size rows and the figure folder.   python make_si.py OUTDIR"""
 import re, sys, os
 out = sys.argv[1]
-T = open(sys.argv[2] if len(sys.argv) > 2 else "/home/claude/tables.tex").read()
+T = open(sys.argv[2] if len(sys.argv) > 2 else "tables.tex").read()
 blocks = re.findall(r"% ---- (.*?) ----\n(\\begin\{table\}.*?\\end\{table\})", T, re.S)
 blk = {h: b.replace("[h]", "[H]").replace("\\resizebox{\\columnwidth}{!}{%", "\\adjustbox{max width=\\textwidth}{%").replace("\\centering\\small", "\\centering\\footnotesize") for h, b in blocks}
-bs = open(sys.argv[3] if len(sys.argv) > 3 else "/home/claude/bsize_rows.tex").read().split("% ==== SI tab:bsize_full")[1].split("\n", 1)[1].strip()
+bs = open(sys.argv[3] if len(sys.argv) > 3 else "bsize_rows.tex").read().split("% ==== SI tab:bsize_full")[1].split("\n", 1)[1].strip()
 SE = ["winter", "spring", "summer", "autumn"]
 import os as _os
 W = {"pareto": float(_os.environ.get("SI_WP", "1.0")), "dispatch": float(_os.environ.get("SI_WD", "1.0")),
