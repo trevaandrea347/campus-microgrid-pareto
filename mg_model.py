@@ -115,11 +115,11 @@ def simulate(PC, PD, PL, PV, cfg: Config):
         dis_load = np.minimum(g, res_load)
         sell_b = g - dis_load
 
-        # pools: load draws e_oth first, then e_PV
-        oth_avail = np.maximum(et - cfg.E_MIN - ept, 0.0)
+        # pools: load draws e_PV first, then e_oth
+        # stored PV serves the load first (same accounting as the MILP)
         draw_load = dis_load / ed
-        draw_oth = np.minimum(draw_load, oth_avail)
-        draw_pv_load = draw_load - draw_oth
+        draw_pv_load = np.minimum(draw_load, ept)
+        draw_oth = draw_load - draw_pv_load
         draw_sell = sell_b / ed
         if cfg.pv_only_bess_export:
             cap = np.maximum(ept - draw_pv_load, 0.0)
